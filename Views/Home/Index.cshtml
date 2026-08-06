@@ -1,0 +1,27 @@
+@model List<Post>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card post-card p-3">
+            <form asp-controller="Posts" asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <textarea name="content" class="form-control comment-box" rows="2" placeholder="What's on your mind?" required></textarea>
+                <input type="url" name="imageUrl" class="form-control form-control-sm mt-2" placeholder="Image URL (optional)" />
+                <button type="submit" class="btn btn-primary btn-sm mt-2">Post</button>
+            </form>
+        </div>
+
+        @foreach (var post in Model)
+        {
+            <partial name="_PostPartial" model="post" />
+        }
+
+        @if (!Model.Any())
+        {
+            <p class="text-muted text-center">No posts yet. Add some friends or create your first post!</p>
+        }
+    </div>
+</div>

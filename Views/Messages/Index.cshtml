@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Messages";
+}
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card post-card p-3">
+            <h5>Conversations</h5>
+            @{
+                var conversations = ViewBag.Conversations as System.Collections.IEnumerable;
+            }
+            @if (conversations != null && conversations.Cast<dynamic>().Any())
+            {
+                @foreach (var c in conversations)
+                {
+                    var partner = c.Partner as ApplicationUser;
+                    var last = c.LastMessage as Message;
+                    var name = !string.IsNullOrEmpty(partner?.DisplayName) ? partner!.DisplayName : partner?.Email;
+                    <a asp-controller="Messages" asp-action="Conversation" asp-route-userId="@partner!.Id"
+                       class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none text-dark">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="@(string.IsNullOrEmpty(partner.ProfilePictureUrl) ? "https://placehold.co/40x40" : partner.ProfilePictureUrl)" class="avatar" alt="avatar" />
+                            <div>
+                                <div class="fw-bold">@name</div>
+                                <div class="text-muted small">@last!.Content</div>
+                            </div>
+                        </div>
+                        @if ((int)c.UnreadCount > 0)
+                        {
+                            <span class="badge bg-primary rounded-pill">@c.UnreadCount</span>
+                        }
+                    </a>
+                }
+            }
+            else
+            {
+                <p class="text-muted">No conversations yet. Visit a friend's profile to send them a message.</p>
+            }
+        </div>
+    </div>
+</div>

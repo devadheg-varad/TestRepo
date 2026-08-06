@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "Friends";
+    var friends = ViewBag.Friends as List<ApplicationUser>;
+    var incoming = ViewBag.PendingIncoming as List<Friendship>;
+    var outgoing = ViewBag.PendingOutgoing as List<Friendship>;
+    var suggestions = ViewBag.Suggestions as List<ApplicationUser>;
+}
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <form method="get" class="d-flex mb-3">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control me-2" placeholder="Search people by name or email..." />
+            <button class="btn btn-primary">Search</button>
+        </form>
+
+        @if (incoming != null && incoming.Any())
+        {
+            <div class="card post-card p-3">
+                <h5>Friend Requests</h5>
+                @foreach (var f in incoming)
+                {
+                    var name = !string.IsNullOrEmpty(f.Requester?.DisplayName) ? f.Requester!.DisplayName : f.Requester?.Email;
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@f.RequesterId">@name</a>
+                        <div class="d-flex gap-2">
+                            <form asp-controller="Friends" asp-action="Respond" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="friendshipId" value="@f.Id" />
+                                <input type="hidden" name="accept" value="true" />
+                                <button class="btn btn-sm btn-primary">Accept</button>
+                            </form>
+                            <form asp-controller="Friends" asp-action="Respond" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="friendshipId" value="@f.Id" />
+                                <input type="hidden" name="accept" value="false" />
+                                <button class="btn btn-sm btn-outline-secondary">Decline</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (outgoing != null && outgoing.Any())
+        {
+            <div class="card post-card p-3">
+                <h5>Pending Requests You Sent</h5>
+                @foreach (var f in outgoing)
+                {
+                    var name = !string.IsNullOrEmpty(f.Addressee?.DisplayName) ? f.Addressee!.DisplayName : f.Addressee?.Email;
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@f.AddresseeId">@name</a>
+                        <span class="text-muted small">Pending</span>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="card post-card p-3">
+            <h5>Your Friends (@(friends?.Count ?? 0))</h5>
+            @if (friends != null && friends.Any())
+            {
+                @foreach (var f in friends)
+                {
+                    var name = !string.IsNullOrEmpty(f.DisplayName) ? f.DisplayName : f.Email;
+                    <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+                        <img src="@(string.IsNullOrEmpty(f.ProfilePictureUrl) ? "https://placehold.co/40x40" : f.ProfilePictureUrl)" class="avatar" alt="avatar" />
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@f.Id">@name</a>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">No friends yet.</p>
+            }
+        </div>
+
+        <div class="card post-card p-3">
+            <h5>People You May Know</h5>
+            @if (suggestions != null && suggestions.Any())
+            {
+                @foreach (var u in suggestions)
+                {
+                    var name = !string.IsNullOrEmpty(u.DisplayName) ? u.DisplayName : u.Email;
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@u.Id">@name</a>
+                        <form asp-controller="Friends" asp-action="SendRequest" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="addresseeId" value="@u.Id" />
+                            <button class="btn btn-sm btn-primary">Add Friend</button>
+                        </form>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">No suggestions right now.</p>
+            }
+        </div>
+    </div>
+</div>

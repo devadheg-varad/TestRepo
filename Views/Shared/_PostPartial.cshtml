@@ -1,0 +1,55 @@
+@model Post
+@{
+    var currentUserId = ViewBag.CurrentUserId as string ?? "";
+    var liked = Model.Likes.Any(l => l.UserId == currentUserId);
+    var authorName = !string.IsNullOrEmpty(Model.User?.DisplayName) ? Model.User!.DisplayName : Model.User?.Email;
+}
+<div class="card post-card p-3">
+    <div class="d-flex justify-content-between">
+        <div class="d-flex gap-2 align-items-center">
+            <img src="@(string.IsNullOrEmpty(Model.User?.ProfilePictureUrl) ? "https://placehold.co/40x40" : Model.User!.ProfilePictureUrl)" class="avatar" alt="avatar" />
+            <div>
+                <a asp-controller="Profile" asp-action="Index" asp-route-id="@Model.UserId" class="fw-bold text-decoration-none">@authorName</a>
+                <div class="text-muted small">@Model.CreatedAt.ToLocalTime().ToString("g")</div>
+            </div>
+        </div>
+        @if (Model.UserId == currentUserId)
+        {
+            <form asp-controller="Posts" asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button class="btn btn-sm btn-link text-danger">Delete</button>
+            </form>
+        }
+    </div>
+
+    <p class="mt-2 mb-2">@Model.Content</p>
+
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" class="img-fluid rounded mb-2" alt="post image" />
+    }
+
+    <div class="d-flex gap-3 border-top pt-2">
+        <button class="btn btn-sm btn-light like-btn @(liked ? "liked" : "")" data-post-id="@Model.Id">
+            👍 Like (<span class="like-count">@Model.Likes.Count</span>)
+        </button>
+        <span class="text-muted small align-self-center">@Model.Comments.Count comments</span>
+    </div>
+
+    <div class="mt-2">
+        @foreach (var c in Model.Comments.OrderBy(c => c.CreatedAt))
+        {
+            var commentAuthor = !string.IsNullOrEmpty(c.User?.DisplayName) ? c.User!.DisplayName : c.User?.Email;
+            <div class="comment-box mb-1">
+                <strong>@commentAuthor:</strong> @c.Content
+            </div>
+        }
+        <form asp-controller="Posts" asp-action="AddComment" method="post" class="d-flex gap-2 mt-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="postId" value="@Model.Id" />
+            <input type="text" name="content" class="form-control form-control-sm comment-box" placeholder="Write a comment..." required />
+            <button class="btn btn-sm btn-outline-primary">Send</button>
+        </form>
+    </div>
+</div>
